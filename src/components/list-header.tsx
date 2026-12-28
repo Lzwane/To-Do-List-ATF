@@ -3,6 +3,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { Arch } from "@/components/arch";
+import { ShareListDialog } from "@/components/share-list-dialog";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -47,14 +48,15 @@ export function ListHeader({
         <h1 className="col-span-2 text-2xl leading-tight font-extrabold tracking-tight wrap-anywhere sm:col-span-1 sm:self-end sm:text-4xl">
           {list.name}
         </h1>
-        <div className="-ml-3 flex flex-wrap gap-1 sm:self-start">
+        <div className="-ml-3 flex flex-wrap items-center gap-1 sm:self-start">
+          <ShareListDialog listId={list.id} listName={list.name} />
           <RenameList key={list.name} list={list} />
           <DeleteList list={list} total={total} />
         </div>
         <div className="relative w-28 sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:w-52 sm:self-center">
           <Arch done={total - open} total={total} />
           <p className="absolute inset-x-0 bottom-0 text-center">
-            <span className="block font-display text-2xl leading-none sm:text-4xl font-extrabold tabular-nums">
+            <span className="block font-display text-2xl leading-none font-extrabold tabular-nums sm:text-4xl">
               {open}
             </span>
             <span className="text-xs text-navy-muted sm:text-sm">open</span>
