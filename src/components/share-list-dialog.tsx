@@ -1,7 +1,7 @@
+import { Share2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { supabase } from "@/integrations/supabase/client";
+
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Dialog,
   DialogContent,
@@ -9,6 +9,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { supabase } from "@/integrations/supabase/client";
 
 export function ShareListDialog({ listId, listName }: { listId: string; listName: string }) {
   const [email, setEmail] = useState("");
@@ -44,7 +46,11 @@ export function ShareListDialog({ listId, listName }: { listId: string; listName
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm">
+        <Button
+          variant="ghost"
+          className="bg-navy-foreground/15 text-navy-foreground hover:bg-navy-foreground/25 hover:text-navy-foreground focus-visible:ring-navy-foreground"
+        >
+          <Share2 aria-hidden="true" className="size-4" />
           Share
         </Button>
       </DialogTrigger>

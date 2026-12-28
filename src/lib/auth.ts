@@ -72,7 +72,9 @@ export function authErrorMessage(error: {
 }
 
 export type AuthResult =
-  { status: "signed-in" } | { status: "confirm-email" } | { status: "error"; message: string };
+  | { status: "signed-in" }
+  | { status: "confirm-email" }
+  | { status: "error"; message: string };
 
 export async function logIn(credentials: { email: string; password: string }): Promise<AuthResult> {
   const { error } = await supabase.auth.signInWithPassword(credentials);
@@ -92,6 +94,16 @@ export async function signUp(credentials: {
   // With email confirmation on, an existing address comes back without identities.
   if (data.user?.identities?.length === 0) return { status: "error", message: DUPLICATE_ACCOUNT };
   return { status: "confirm-email" };
+}
+
+export async function signInWithGoogle(): Promise<AuthResult> {
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: `${window.location.origin}/lists`,
+    },
+  });
+  return error ? { status: "error", message: authErrorMessage(error) } : { status: "signed-in" };
 }
 
 export async function isSignedIn(): Promise<boolean> {
