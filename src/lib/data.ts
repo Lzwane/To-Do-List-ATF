@@ -4,6 +4,8 @@ import { toast } from "sonner";
 import type { Item, ListSummary } from "./database.types";
 import { supabase } from "./supabase";
 
+type ItemWithPosition = Item & { position?: number };
+
 const PAGE_SIZE = 500;
 
 /** Reads every page of a query, because the API caps the rows in one response. */
@@ -37,11 +39,12 @@ export const itemsQuery = (listId: string) =>
   queryOptions({
     queryKey: ["items", listId],
     queryFn: () =>
-      readAll<Item>((from, to) =>
+      readAll<ItemWithPosition>((from, to) =>
         supabase
           .from("items")
           .select("*")
           .eq("list_id", listId)
+          .order("position", { ascending: true })
           .order("created_at")
           .order("id")
           .range(from, to),
@@ -104,9 +107,17 @@ export function useItemActions(listId: string) {
 
   const add = useMutation({
     mutationFn: async ({ text, dueDate }: ItemInput) => {
-      const { error } = await supabase
-        .from("items")
-        .insert({ list_id: listId, text: text.trim(), due_date: dueDate });
+      const existing = queryClient.getQueryData<ItemWithPosition[]>(key) ?? [];
+      const nextPosition =
+        existing.length > 0 ? Math.max(...existing.map((i) => i.position ?? 0)) + 1 : 0;
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { error } = await (supabase.from("items") as any).insert({
+        list_id: listId,
+        text: text.trim(),
+        due_date: dueDate,
+        position: nextPosition,
+      });
       if (error) throw error;
     },
     onSuccess: refresh,
@@ -127,7 +138,6 @@ export function useItemActions(listId: string) {
     onError: () => toast.error("The change wasn't saved. Try again."),
   });
 
-  // Ticking shows straight away and rolls back if the server refuses it.
   const toggle = useMutation({
     mutationFn: async ({ id, done }: { id: string; done: boolean }) => {
       const { error } = await supabase
@@ -140,24 +150,70 @@ export function useItemActions(listId: string) {
     },
     onMutate: async ({ id, done }) => {
       await queryClient.cancelQueries({ queryKey: key });
-      queryClient.setQueryData(key, (items) =>
+      const previous = queryClient.getQueryData<ItemWithPosition[]>(key);
+      queryClient.setQueryData<ItemWithPosition[]>(key, (items) =>
         items?.map((item) => (item.id === id ? { ...item, done } : item)),
       );
+      return { previous };
     },
-    onError: () => toast.error("The change wasn't saved. Try again."),
+    onError: (_err, _vars, context) => {
+      if (context?.previous) queryClient.setQueryData(key, context.previous);
+      toast.error("The change wasn't saved. Try again.");
+    },
+    onSettled: refresh,
+  });
+
+  const reorder = useMutation({
+    mutationFn: async ({ activeId, overId }: { activeId: string; overId: string }) => {
+      const current = queryClient.getQueryData<ItemWithPosition[]>(key) ?? [];
+      const updates = current.map((item, index) =>
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (supabase.from("items") as any).update({ position: index }).eq("id", item.id),
+      );
+      const results = await Promise.all(updates);
+      const firstError = results.find((r) => r.error)?.error;
+      if (firstError) throw firstError;
+      return { activeId, overId };
+    },
+    onMutate: async ({ activeId, overId }) => {
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<ItemWithPosition[]>(key);
+      if (!previous) return { previous };
+
+      const fromIndex = previous.findIndex((i) => i.id === activeId);
+      const toIndex = previous.findIndex((i) => i.id === overId);
+      if (fromIndex === -1 || toIndex === -1 || fromIndex === toIndex) {
+        return { previous };
+      }
+
+      const next = [...previous];
+      const [moved] = next.splice(fromIndex, 1);
+      if (!moved) return { previous };
+      next.splice(toIndex, 0, moved);
+      const reindexed = next.map((item, index) => ({ ...item, position: index }));
+      queryClient.setQueryData<ItemWithPosition[]>(key, reindexed);
+
+      return { previous };
+    },
+    onError: (_err, _vars, context) => {
+      if (context?.previous) queryClient.setQueryData(key, context.previous);
+      toast.error("The new order wasn't saved. Try again.");
+    },
     onSettled: refresh,
   });
 
   const restore = useMutation({
-    mutationFn: async (items: Item[]) => {
-      const { error } = await supabase.from("items").insert(
-        items.map(({ id, list_id, text, done, due_date, created_at }) => ({
+    mutationFn: async (items: ItemWithPosition[]) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { error } = await (supabase.from("items") as any).insert(
+        items.map(({ id, list_id, text, done, due_date, created_at, position }) => ({
           id,
           list_id,
           text,
           done,
           due_date,
           created_at,
+          position: position ?? 0,
         })),
       );
       if (error) throw error;
@@ -167,8 +223,7 @@ export function useItemActions(listId: string) {
   });
 
   const remove = useMutation({
-    mutationFn: async (items: Item[]) => {
-      // Batches keep the request address within the server's length limit.
+    mutationFn: async (items: ItemWithPosition[]) => {
       for (let start = 0; start < items.length; start += 100) {
         const ids = items.slice(start, start + 100).map((item) => item.id);
         const { error } = await supabase.from("items").delete().in("id", ids);
@@ -184,5 +239,5 @@ export function useItemActions(listId: string) {
     onSettled: refresh,
   });
 
-  return { add, edit, toggle, remove };
+  return { add, edit, toggle, reorder, remove };
 }

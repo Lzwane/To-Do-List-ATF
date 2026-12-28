@@ -1,5 +1,5 @@
-import { CalendarDays, Pencil, Plus, Trash2 } from "lucide-react";
-import { useId, useRef, useState, type FormEvent } from "react";
+import { CalendarDays, GripVertical, Pencil, Plus, Trash2 } from "lucide-react";
+import { useId, useRef, useState, type DragEvent, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -90,9 +90,41 @@ export function AddItemForm({ listId }: { listId: string }) {
 export function ItemRow({ item, today }: { item: Item; today: string }) {
   const id = useId();
   const editButtonRef = useRef<HTMLButtonElement>(null);
-  const { toggle, remove } = useItemActions(item.list_id);
+  const { toggle, reorder, remove } = useItemActions(item.list_id);
   const [isEditing, setIsEditing] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isDragOver, setIsDragOver] = useState(false);
   const overdue = isOverdue(item, today);
+
+  function handleDragStart(event: DragEvent<HTMLLIElement>) {
+    setIsDragging(true);
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", item.id);
+  }
+
+  function handleDragOver(event: DragEvent<HTMLLIElement>) {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+    if (!isDragOver) setIsDragOver(true);
+  }
+
+  function handleDragLeave() {
+    setIsDragOver(false);
+  }
+
+  function handleDrop(event: DragEvent<HTMLLIElement>) {
+    event.preventDefault();
+    setIsDragOver(false);
+    const activeId = event.dataTransfer.getData("text/plain");
+    if (activeId && activeId !== item.id) {
+      reorder.mutate({ activeId, overId: item.id });
+    }
+  }
+
+  function handleDragEnd() {
+    setIsDragging(false);
+    setIsDragOver(false);
+  }
 
   if (isEditing) {
     return (
@@ -109,7 +141,26 @@ export function ItemRow({ item, today }: { item: Item; today: string }) {
   }
 
   return (
-    <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 px-4 py-2.5 sm:px-6">
+    <li
+      draggable
+      onDragStart={handleDragStart}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+      onDragEnd={handleDragEnd}
+      className={cn(
+        "grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-start gap-x-2 px-4 py-2.5 transition-colors sm:px-6",
+        isDragging && "opacity-50",
+        isDragOver && "border-t-2 border-primary bg-muted/40",
+      )}
+    >
+      <span
+        aria-hidden="true"
+        title="Drag to reorder"
+        className="grid size-10 cursor-grab place-items-center text-muted-foreground hover:text-foreground active:cursor-grabbing"
+      >
+        <GripVertical className="size-4" />
+      </span>
       <span className="grid size-10 place-items-center">
         <Checkbox
           id={id}

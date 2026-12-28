@@ -1,6 +1,8 @@
-@import "tailwindcss" source(none);
+@import "tailwindcss";
 @source "../src";
 @import "tw-animate-css";
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
   --font-sans: "Red Hat Text", ui-sans-serif, system-ui, sans-serif;
@@ -65,6 +67,34 @@
   --navy-muted: oklch(0.82 0.04 225);
   --navy-line: oklch(0.5 0.07 240);
   --done: oklch(0.52 0.095 175);
+  --done-bright: oklch(0.79 0.13 178);
+}
+
+.dark {
+  --background: oklch(0.16 0.025 250);
+  --foreground: oklch(0.94 0.012 220);
+  --card: oklch(0.2 0.03 250);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--card-foreground);
+  --primary: oklch(0.65 0.11 220);
+  --primary-foreground: oklch(0.14 0.02 250);
+  --secondary: oklch(0.26 0.035 250);
+  --secondary-foreground: oklch(0.92 0.012 220);
+  --muted: oklch(0.24 0.03 250);
+  --muted-foreground: oklch(0.7 0.03 230);
+  --accent: oklch(0.28 0.04 240);
+  --accent-foreground: oklch(0.95 0.01 220);
+  --destructive: oklch(0.62 0.19 25);
+  --destructive-foreground: oklch(0.98 0.005 25);
+  --border: oklch(0.32 0.035 250);
+  --input: oklch(0.38 0.04 245);
+  --ring: oklch(0.65 0.12 220);
+  --navy: oklch(0.13 0.03 250);
+  --navy-foreground: oklch(0.96 0.008 220);
+  --navy-muted: oklch(0.76 0.035 225);
+  --navy-line: oklch(0.34 0.045 245);
+  --done: oklch(0.62 0.11 175);
   --done-bright: oklch(0.79 0.13 178);
 }
 
