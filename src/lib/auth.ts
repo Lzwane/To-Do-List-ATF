@@ -72,9 +72,7 @@ export function authErrorMessage(error: {
 }
 
 export type AuthResult =
-  | { status: "signed-in" }
-  | { status: "confirm-email" }
-  | { status: "error"; message: string };
+  { status: "signed-in" } | { status: "confirm-email" } | { status: "error"; message: string };
 
 export async function logIn(credentials: { email: string; password: string }): Promise<AuthResult> {
   const { error } = await supabase.auth.signInWithPassword(credentials);
