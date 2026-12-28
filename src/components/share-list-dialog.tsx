@@ -10,13 +10,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-export function ShareListDialog({
-  listId,
-  listName,
-}: {
-  listId: string;
-  listName: string;
-}) {
+export function ShareListDialog({ listId, listName }: { listId: string; listName: string }) {
   const [email, setEmail] = useState("");
   const [permission, setPermission] = useState<"view" | "edit">("edit");
   const [status, setStatus] = useState<string | null>(null);
@@ -77,9 +71,7 @@ export function ShareListDialog({
           <Button type="submit" disabled={loading} className="w-full">
             {loading ? "Sharing..." : "Send Invite"}
           </Button>
-          {status && (
-            <p className="text-sm text-zinc-600 dark:text-zinc-300">{status}</p>
-          )}
+          {status && <p className="text-sm text-zinc-600 dark:text-zinc-300">{status}</p>}
         </form>
       </DialogContent>
     </Dialog>
