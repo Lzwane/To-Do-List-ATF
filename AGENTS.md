@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project decisions
+
+- Build with the plain `vite.config.ts` and Nitro; Vercel is detected at build time. Why: the app is hosted on Vercel.
+- App code uses `src/lib/supabase.ts` and `src/lib/database.types.ts`, not `src/integrations/`. Why: the source must run without editor-specific code.
+- The browser reads and writes data directly under row level security; there are no server functions. Why: fewer moving parts and no secret keys.
+- `database/schema.sql` mirrors the full current schema. Why: other developers set up their own database from it.
