@@ -1,65 +1,64 @@
-# Dent-ED AI
+# Dent-ED AI (To-Do-List-ATF)
 
-A to-do list web app for dental students. Create an account, keep separate lists for clinic, revision and placements, and tick items off from any device.
+A full-stack, responsive, multi-user to-do list web application built with **React**, **TanStack Start / Router**, **Supabase** (PostgreSQL + Auth + Row Level Security), and **Tailwind CSS v4**, deployed live on **Vercel**.
 
-- **Live app:** _add the Vercel address after the first deployment_
-- **Test account:** _add the email and password of an account with one list and a mix of done and open items_
+* **🌐 Live Demo:** [https://to-do-list-atf.vercel.app](https://to-do-list-atf.vercel.app)
+* **📦 Repository:** [https://github.com/Lzwane/To-Do-List-ATF](https://github.com/Lzwane/To-Do-List-ATF)
 
-## What it does
+---
 
-- Sign up, log in and log out with an email and password. The session survives a refresh.
-- Create, rename and delete lists. Deleting asks for confirmation.
-- Add, edit, tick, untick and delete items. Done items are struck through and move to the bottom.
-- Every list shows how many items are open.
-- Optional due dates with overdue items highlighted, filters for All, Open and Done, and Clear done.
-- Works on phones and desktops, and with a keyboard or screen reader.
+## 🚀 Features
 
-## Stack and hosting
+### 🔐 Authentication & Security
+* **Email & Password Sign Up / Log In / Log Out** with clear, friendly validation errors (wrong credentials, duplicate accounts, weak passwords, and empty fields).
+* **Continue with Google (OAuth)** for one-click sign-in via Supabase Auth.
+* **Persistent Sessions** across browser refreshes and tabs until logout or expiry.
+* **Protected Routes** — signed-out visitors cannot access any list data and are redirected to `/login`.
+* **Server-Side Data Isolation (RLS)** — PostgreSQL **Row Level Security** guarantees users can never read or modify another user's data, even via crafted URLs or direct API requests.
 
-| Part                 | Choice                                                       |
-| -------------------- | ------------------------------------------------------------ |
-| App                  | React 19, TypeScript, TanStack Start and Query, Tailwind CSS |
-| Database and sign-in | PostgreSQL and Auth on Supabase                              |
-| Hosting              | Vercel                                                       |
-| Checks               | Vitest, ESLint and GitHub Actions on every push              |
+### 📋 Lists Management
+* **Create** new named lists.
+* **Rename** any list in a clean dialog.
+* **Delete** lists with a **confirmation dialog** showing how many items will be removed.
+* **Live Open Item Counter** displayed on every list summary and in the visual progress **Arch**.
 
-### How data stays private
+### ✔️ Items Management
+* **Add, Edit & Delete Items** with inline editing and **Undo toast** recovery on delete.
+* **Toggle Done / Not Done** with instant optimistic UI updates and automatic server rollback on error.
+* **Visual Distinction** for completed items (strikethrough + muted styling).
+* **Server-Side Storage** — every change persists in PostgreSQL, synced across devices and browsers.
 
-The browser talks to the database API with the signed-in user's token. Row level security in [`database/schema.sql`](database/schema.sql) limits every read and write to rows owned by that user, and a foreign key stops an item being placed in someone else's list. Supabase Auth stores passwords as hashes, never as plain text. The app uses no secret keys: the publishable key only identifies the project.
+### ✨ Stretch Goals Implemented
+* **📅 Due Dates & Overdue Highlighting** — assign optional due dates to items, with overdue tasks clearly highlighted.
+* **🖱️ Drag-and-Drop Reordering** — reorder items smoothly with native HTML5 drag-and-drop, persisted to the database via the `position` column.
+* **🤝 Share Lists with Other Users** — invite collaborators by email with **Can edit** or **Can view only** permissions using `list_shares` and RLS policies.
+* **🌗 Dark Mode Toggle** — responsive **Light / Dark** toggle right next to **Log out** in the top bar (icon-only on mobile, icon + label on desktop), saved in `localStorage`.
+* **🔑 Google OAuth Sign-In** — "Continue with Google" alongside standard email/password authentication.
+* **⚙️ Automated CI** — GitHub Actions workflow runs `bun run lint` on every push.
+* **♿ Accessibility & Responsive Design** — keyboard-friendly forms, `aria-label` / `aria-invalid` / `role="alert"` support, and mobile-first layouts.
 
-## Run it locally
+---
 
-You need Node.js 22.12 or newer and [Bun](https://bun.sh).
+## 🛠️ Tech Stack
 
-1. Create a free [Supabase](https://supabase.com) project and run `database/schema.sql` in its SQL editor.
-2. Copy `.env.example` to `.env` and fill in the project URL and publishable key.
-3. Install and start:
+| Layer | Technology |
+| :--- | :--- |
+| **Frontend & Routing** | React, TypeScript, TanStack Start, TanStack Router, TanStack Query |
+| **Styling & UI** | Tailwind CSS v4, Lucide Icons, Sonner (toasts), Radix/shadcn UI primitives |
+| **Validation** | Zod |
+| **Backend & Database** | Supabase (PostgreSQL, Auth, Row Level Security) |
+| **Hosting & CI** | Vercel (HTTPS), GitHub Actions, Bun |
 
-   ```sh
-   bun install
-   bun run dev
-   ```
+---
 
-4. Open <http://localhost:8080>.
+## 💻 Run Locally
 
-To skip the confirmation email while developing, turn off **Confirm email** in the Supabase email sign-in settings.
+### 1. Prerequisites
+* **Bun** `>= 1.0` (or Node.js `>= 20`)
+* A **Supabase** project
 
-| Command             | What it does         |
-| ------------------- | -------------------- |
-| `bun run dev`       | Start the dev server |
-| `bun run build`     | Production build     |
-| `bun run test`      | Unit tests           |
-| `bun run lint`      | Lint and formatting  |
-| `bun run typecheck` | Type check           |
-
-## Deploy to Vercel
-
-1. Import the repository at [vercel.com/new](https://vercel.com/new). The build settings come from `vercel.json`.
-2. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as environment variables, then deploy.
-3. Add the Vercel address, followed by `/**`, to the allowed redirect URLs in the auth settings, so confirmation links come back to the live app.
-
-## Known issues
-
-- There is no password reset yet.
-- Changes made on another device appear when the page regains focus or is refreshed, not instantly.
-- The app needs a connection; there is no offline mode.
+### 2. Clone & Install
+```bash
+git clone [https://github.com/Lzwane/To-Do-List-ATF.git](https://github.com/Lzwane/To-Do-List-ATF.git)
+cd To-Do-List-ATF
+bun install
