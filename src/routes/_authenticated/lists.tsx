@@ -5,6 +5,7 @@ import { LogOut } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { ErrorMessage, NotFoundMessage } from "@/components/messages";
 import { NewListForm } from "@/components/new-list-form";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { listsQuery } from "@/lib/data";
 import { pageMeta } from "@/lib/page-meta";
@@ -79,10 +80,11 @@ function TopBar() {
         <Link to="/lists" aria-label="Dent-ED AI, all lists" className="justify-self-start">
           <Brand />
         </Link>
-        <div className="flex min-w-0 items-center gap-3">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <span className="hidden max-w-64 truncate text-sm text-muted-foreground sm:block">
             {userEmail}
           </span>
+          <ThemeToggle />
           <Button variant="outline" onClick={() => void handleLogOut()}>
             <LogOut aria-hidden="true" />
             Log out

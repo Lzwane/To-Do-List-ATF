@@ -44,16 +44,18 @@ export function ListHeader({
 }) {
   return (
     <header className="rounded-xl bg-navy px-5 py-6 text-navy-foreground sm:px-8">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-4 gap-y-3 sm:gap-x-6">
-        <h1 className="col-span-2 text-2xl leading-tight font-extrabold tracking-tight wrap-anywhere sm:col-span-1 sm:self-end sm:text-4xl">
-          {list.name}
-        </h1>
-        <div className="-ml-3 flex flex-wrap items-center gap-1 sm:self-start">
-          <ShareListDialog listId={list.id} listName={list.name} />
-          <RenameList key={list.name} list={list} />
-          <DeleteList list={list} total={total} />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-x-6">
+        <div className="grid gap-3">
+          <h1 className="text-2xl leading-tight font-extrabold tracking-tight wrap-anywhere sm:text-4xl">
+            {list.name}
+          </h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <ShareListDialog listId={list.id} listName={list.name} />
+            <RenameList key={list.name} list={list} />
+            <DeleteList list={list} total={total} />
+          </div>
         </div>
-        <div className="relative w-28 sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:w-52 sm:self-center">
+        <div className="relative mx-auto w-28 sm:mx-0 sm:w-52">
           <Arch done={total - open} total={total} />
           <p className="absolute inset-x-0 bottom-0 text-center">
             <span className="block font-display text-2xl leading-none font-extrabold tabular-nums sm:text-4xl">

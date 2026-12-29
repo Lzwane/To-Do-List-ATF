@@ -9,7 +9,6 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { ErrorMessage, NotFoundMessage } from "@/components/messages";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { Toaster } from "@/components/ui/sonner";
 import { pageMeta } from "@/lib/page-meta";
 import { supabase } from "@/lib/supabase";
@@ -69,9 +68,6 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="fixed top-3 right-3 z-50">
-        <ThemeToggle className="border bg-card/90 text-card-foreground shadow-sm backdrop-blur-sm hover:bg-accent" />
-      </div>
       <Outlet />
       <Toaster position="bottom-center" />
     </QueryClientProvider>
